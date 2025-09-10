@@ -1,45 +1,61 @@
 <?xml version="1.0"?>
-<robot name="kwr75_macro" xmlns:xacro="http://www.ros.org/wiki/xacro">
+<robot name="kwr75_macro"
+  xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:macro name="kwr75_force_sensor"
-    params="
-    prefix 
-    parent
-    *origin"
-  >
+    params="prefix:='' parent *origin com_port:=/dev/ttyUSB0 use_mock_hardware:=false mock_sensor_commands:=false">
+    <xacro:include filename="$(find kwr75_force_sensor_ros2)/urdf/kwr75.ros2_control.xacro" />
     <link name="${prefix}kwr75_base_link">
       <inertial>
-        <origin xyz="0.00016490924101778332 0.00015134704036161043 0.01805492934845781" rpy="0 0 0"/>
+        <origin xyz="0.00016490924101778332 0.00015134704036161043 0.01805492934845781"
+          rpy="0 0 0"/>
         <mass value="0.9095687374891032"/>
-        <inertia ixx="0.000433" iyy="0.000433" izz="0.00067" ixy="-3e-06" iyz="1e-06" ixz="1e-06"/>
+        <inertia ixx="0.000433"
+          iyy="0.000433"
+          izz="0.00067"
+          ixy="-3e-06"
+          iyz="1e-06"
+          ixz="1e-06"/>
       </inertial>
       <visual>
-        <origin xyz="0 0 0.013" rpy="${-pi/2} 0 0"/>
+        <origin xyz="0 0 0.013"
+          rpy="${-pi/2} 0 0"/>
         <geometry>
-          <mesh filename="package://kwr75_force_sensor_ros2/meshes/kwr75.dae" scale="0.001 0.001 0.001"/>
+          <mesh filename="package://kwr75_force_sensor_ros2/meshes/kwr75.dae"
+            scale="0.001 0.001 0.001"/>
         </geometry>
       </visual>
       <collision>
-        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <origin xyz="0 0 0.01875"
+          rpy="0 0 0"/>
         <geometry>
-          <mesh filename="package://kwr75_force_sensor_ros2/meshes/kwr75_collision.stl" scale="0.001 0.001 0.001"/>
+          <cylinder radius="0.0375"
+            length="0.0375"/>
         </geometry>
       </collision>
     </link>
 
     <link name="${prefix}fts_link"/>
 
-    <joint name="${prefix}fts_joint" type="fixed">
-      <parent link="${prefix}kwr75_base_link" />
-      <child link="${prefix}fts_link" />
-      <origin xyz="0 0 0.0375" rpy="0 0 0"/>
-    </joint>
-
-    <joint name="${prefix}kwr75_base_joint" type="fixed">
+    <joint name="${prefix}kwr75_base_joint"
+      type="fixed">
       <parent link="${parent}" />
       <child link="${prefix}kwr75_base_link" />
       <xacro:insert_block name="origin" />
     </joint>
 
-  </xacro:macro>
+    <joint name="${prefix}fts_joint"
+      type="fixed">
+      <parent link="${prefix}kwr75_base_link" />
+      <child link="${prefix}fts_link" />
+      <origin xyz="0 0 0.0375"
+        rpy="0 0 0"/>
+    </joint>
 
+    <xacro:kwr75_force_sensor_ros2_control name="kwr75_force_sensor"
+      prefix="${prefix}"
+      com_port="${com_port}"
+      use_mock_hardware="${use_mock_hardware}"
+      mock_sensor_commands="${mock_sensor_commands}" />
+
+  </xacro:macro>
 </robot>
