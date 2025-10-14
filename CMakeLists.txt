@@ -14,6 +14,7 @@ find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(serial_driver REQUIRED)
+find_package(yaml-cpp REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
@@ -40,6 +41,10 @@ ament_target_dependencies(
   kwr75_force_sensor_plugin
   ${${PROJECT_NAME}_EXPORTED_TARGETS}
   ${THIS_PACKAGE_INCLUDE_DEPENDS}
+)
+target_link_libraries(
+  kwr75_force_sensor_plugin
+  yaml-cpp
 )
 pluginlib_export_plugin_description_file(hardware_interface hardware_interface_plugin.xml)
 

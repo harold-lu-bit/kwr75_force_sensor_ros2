@@ -5,9 +5,11 @@
 #include <limits>
 #include <memory>
 #include <vector>
+#include <fstream>
 
 #include "hardware_interface/types/hardware_interface_type_values.hpp"
 #include "rclcpp/rclcpp.hpp"
+#include "yaml-cpp/yaml.h"
 
 namespace kwr75_force_sensor
 {
@@ -34,6 +36,10 @@ hardware_interface::CallbackReturn KWR75ForceSensorHardwareInterface::on_init(
   // Initialize the sensor states
   hw_sensor_states.resize(
     info_.sensors[0].state_interfaces.size(), 0.0);
+
+  // Initialize bias vectors with zeros
+  force_bias.resize(3, 0.0);
+  torque_bias.resize(3, 0.0);
 
   return hardware_interface::CallbackReturn::SUCCESS;
 }
@@ -73,6 +79,72 @@ KWR75ForceSensorHardwareInterface::on_configure(const rclcpp_lifecycle::State& p
   // Initialize the data vector and the received data buffer
   data.resize(DATA_SIZE, 0);
   received_data_buffer.resize(0);
+
+  // Load calibration file if provided
+  if (info_.hardware_parameters.find("calibration_file") != info_.hardware_parameters.end())
+  {
+    std::string calibration_file = info_.hardware_parameters["calibration_file"];
+    RCLCPP_INFO(
+      rclcpp::get_logger("KWR75ForceSensorHardwareInterface"),
+      "Loading calibration file: %s", calibration_file.c_str());
+
+    try {
+      YAML::Node calibration = YAML::LoadFile(calibration_file);
+
+      if (calibration["force_bias"])
+      {
+        auto force_bias_node = calibration["force_bias"];
+        if (force_bias_node.IsSequence() && force_bias_node.size() == 3)
+        {
+          force_bias[0] = force_bias_node[0].as<double>();
+          force_bias[1] = force_bias_node[1].as<double>();
+          force_bias[2] = force_bias_node[2].as<double>();
+          RCLCPP_INFO(
+            rclcpp::get_logger("KWR75ForceSensorHardwareInterface"),
+            "Loaded force bias: [%.6f, %.6f, %.6f]", 
+            force_bias[0], force_bias[1], force_bias[2]);
+        }
+        else
+        {
+          RCLCPP_WARN(
+            rclcpp::get_logger("KWR75ForceSensorHardwareInterface"),
+            "force_bias must be a sequence of 3 values");
+        }
+      }
+
+      if (calibration["torque_bias"])
+      {
+        auto torque_bias_node = calibration["torque_bias"];
+        if (torque_bias_node.IsSequence() && torque_bias_node.size() == 3)
+        {
+          torque_bias[0] = torque_bias_node[0].as<double>();
+          torque_bias[1] = torque_bias_node[1].as<double>();
+          torque_bias[2] = torque_bias_node[2].as<double>();
+          RCLCPP_INFO(
+            rclcpp::get_logger("KWR75ForceSensorHardwareInterface"),
+            "Loaded torque bias: [%.6f, %.6f, %.6f]", 
+            torque_bias[0], torque_bias[1], torque_bias[2]);
+        }
+        else
+        {
+          RCLCPP_WARN(
+            rclcpp::get_logger("KWR75ForceSensorHardwareInterface"),
+            "torque_bias must be a sequence of 3 values");
+        }
+      }
+    } catch (const YAML::Exception & ex) {
+      RCLCPP_ERROR(
+        rclcpp::get_logger("KWR75ForceSensorHardwareInterface"),
+        "Error loading calibration file: %s", ex.what());
+      return hardware_interface::CallbackReturn::ERROR;
+    }
+  }
+  else
+  {
+    RCLCPP_WARN(
+      rclcpp::get_logger("KWR75ForceSensorHardwareInterface"),
+      "No calibration file provided, bias compensation will not be applied");
+  }
 
   try {
     // open port and start async receive
@@ -200,12 +272,12 @@ hardware_interface::return_type KWR75ForceSensorHardwareInterface::read(
   }
 
   // update the sensor states
-  hw_sensor_states[0] = fx;
-  hw_sensor_states[1] = fy;
-  hw_sensor_states[2] = fz;
-  hw_sensor_states[3] = mx;
-  hw_sensor_states[4] = my;
-  hw_sensor_states[5] = mz;
+  hw_sensor_states[0] = fx - force_bias[0];
+  hw_sensor_states[1] = fy - force_bias[1];
+  hw_sensor_states[2] = fz - force_bias[2];
+  hw_sensor_states[3] = mx - torque_bias[0];
+  hw_sensor_states[4] = my - torque_bias[1];
+  hw_sensor_states[5] = mz - torque_bias[2];
   
   // get the last time data was received
   std::unique_lock<std::mutex> time_lock(time_mutex);

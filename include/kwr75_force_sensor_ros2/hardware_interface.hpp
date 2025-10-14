@@ -94,6 +94,10 @@ private:
   std::mutex data_mutex;
   std::mutex time_mutex;
 
+  // calibration bias
+  std::vector<double> force_bias;
+  std::vector<double> torque_bias;
+
 };
 
 }  // namespace kwr75_force_sensor

@@ -14,6 +14,7 @@
   <depend>rclcpp</depend>
   <depend>rclcpp_lifecycle</depend>
   <depend>serial_driver</depend>
+  <depend>yaml-cpp</depend>
 
   
   <exec_depend>force_torque_sensor_broadcaster</exec_depend>

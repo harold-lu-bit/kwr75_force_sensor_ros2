@@ -1,20 +1,26 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
-  <xacro:macro name="kwr75_force_sensor_ros2_control" params="name prefix com_port:=/dev/ttyUSB0 use_mock_hardware:=false mock_sensor_commands:=false">
+  <xacro:macro name="kwr75_force_sensor_ros2_control"
+    params="name prefix com_port:=/dev/ttyUSB0 calibration_file:='' use_mock_hardware:=false mock_sensor_commands:=false rw_rate:=250">
     <xacro:unless value="${use_mock_hardware}">
-      <ros2_control name="${name}" type="sensor">
+      <ros2_control name="${name}"
+        type="sensor"
+        rw_rate="${rw_rate}">
         <hardware>
           <!-- <xacro:if value="${use_mock_hardware}">
             <plugin>mock_components/GenericSystem</plugin>
             <param name="mock_sensor_commands">${mock_sensor_commands}</param>
             <param name="position_state_following_offset">0.0</param>
           </xacro:if> -->
-          
+
           <plugin>kwr75_force_sensor/KWR75ForceSensorHardwareInterface</plugin>
           <param name="com_port">${com_port}</param>
           <param name="baud_rate">460800</param>
-          
+          <xacro:unless value="${calibration_file == ''}">
+            <param name="calibration_file">${calibration_file}</param>
+          </xacro:unless>
+
         </hardware>
 
         <sensor name="${prefix}kwr75_force_sensor">
