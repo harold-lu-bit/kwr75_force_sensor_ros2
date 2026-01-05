@@ -2,7 +2,7 @@
 <robot name="kwr75_macro"
   xmlns:xacro="http://www.ros.org/wiki/xacro">
   <xacro:macro name="kwr75_force_sensor"
-    params="prefix:='' parent *origin com_port:=/dev/ttyUSB0 calibration_file:='' use_mock_hardware:=false mock_sensor_commands:=false">
+    params="prefix:='' parent *origin com_port:=/dev/ttyUSB0 calibration_file:='' use_mock_hardware:=false mock_sensor_commands:=false rw_rate:=250">
     <xacro:include filename="$(find kwr75_force_sensor_ros2)/urdf/kwr75.ros2_control.xacro" />
     <link name="${prefix}kwr75_base_link">
       <inertial>
@@ -56,7 +56,8 @@
       com_port="${com_port}"
       calibration_file="${calibration_file}"
       use_mock_hardware="${use_mock_hardware}"
-      mock_sensor_commands="${mock_sensor_commands}" />
+      mock_sensor_commands="${mock_sensor_commands}"
+      rw_rate="${rw_rate}" />
 
   </xacro:macro>
 </robot>
