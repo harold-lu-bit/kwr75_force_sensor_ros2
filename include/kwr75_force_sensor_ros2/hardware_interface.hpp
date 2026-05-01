@@ -34,72 +34,70 @@
 namespace kwr75_force_sensor
 {
 
-// Constants
-static const int DATA_SIZE = 28;
-static const double MAX_FORCE = 200.0;
-static const double MAX_TORQUE = 8.0;
-static const double GRAVITY = 9.81;
+  // Constants
+  static const int DATA_SIZE = 28;
+  static const double MAX_FORCE = 200.0;
+  static const double MAX_TORQUE = 8.0;
+  static const double GRAVITY = 9.81;
 
-class KWR75ForceSensorHardwareInterface : public hardware_interface::SensorInterface
-{
-public:
-  RCLCPP_SHARED_PTR_DEFINITIONS(KWR75ForceSensorHardwareInterface)
+  class KWR75ForceSensorHardwareInterface : public hardware_interface::SensorInterface
+  {
+  public:
+    RCLCPP_SHARED_PTR_DEFINITIONS(KWR75ForceSensorHardwareInterface)
 
-  virtual ~KWR75ForceSensorHardwareInterface();
+    virtual ~KWR75ForceSensorHardwareInterface();
 
-  // lifecycle / hardware interface methods
+    // lifecycle / hardware interface methods
 
-  hardware_interface::CallbackReturn on_init(
-    const hardware_interface::HardwareInfo & info) override;
+    hardware_interface::CallbackReturn on_init(
+        const hardware_interface::HardwareComponentInterfaceParams &params) override;
 
-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
+    std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
 
-  hardware_interface::CallbackReturn on_configure(const rclcpp_lifecycle::State& previous_state) final;
+    hardware_interface::CallbackReturn on_configure(const rclcpp_lifecycle::State &previous_state) final;
 
-  hardware_interface::CallbackReturn on_activate(
-    const rclcpp_lifecycle::State & previous_state) override;
+    hardware_interface::CallbackReturn on_activate(
+        const rclcpp_lifecycle::State &previous_state) override;
 
-  hardware_interface::CallbackReturn on_deactivate(
-    const rclcpp_lifecycle::State & previous_state) override;
+    hardware_interface::CallbackReturn on_deactivate(
+        const rclcpp_lifecycle::State &previous_state) override;
 
-  hardware_interface::CallbackReturn on_cleanup(const rclcpp_lifecycle::State& previous_state) final;
+    hardware_interface::CallbackReturn on_cleanup(const rclcpp_lifecycle::State &previous_state) final;
 
-  hardware_interface::return_type read(
-    const rclcpp::Time & time, const rclcpp::Duration & period) override;
+    hardware_interface::return_type read(
+        const rclcpp::Time &time, const rclcpp::Duration &period) override;
 
-private:
+  private:
+    // callback for when serial data are received
+    void receive_callback(const std::vector<uint8_t> &buffer, const size_t &bytes_transferred);
 
-  // callback for when serial data are received
-  void receive_callback(const std::vector<uint8_t> & buffer, const size_t & bytes_transferred);
+    // serial driver variables
+    std::shared_ptr<IoContext> ctx;
+    std::shared_ptr<drivers::serial_driver::SerialPortConfig> config;
+    std::shared_ptr<drivers::serial_driver::SerialDriver> driver;
+    std::string com_port;
 
-  // serial driver variables
-  std::shared_ptr<IoContext> ctx;
-  std::shared_ptr<drivers::serial_driver::SerialPortConfig> config;
-  std::shared_ptr<drivers::serial_driver::SerialDriver> driver;
-  std::string com_port;
+    // Store the sensor states for the simulated robot
+    std::vector<double> hw_sensor_states;
 
-  // Store the sensor states for the simulated robot
-  std::vector<double> hw_sensor_states;
+    // sensor data
+    std::vector<uint8_t> data;
+    // constants for sending serial start and stop commands to sensor (according to datasheet)
+    const std::vector<uint8_t> START_COMMAND = {0x48, 0xAA, 0x0D, 0x0A};
+    const std::vector<uint8_t> STOP_COMMAND = {0x43, 0xAA, 0x0D, 0x0A};
+    // buffer for received data
+    std::vector<uint8_t> received_data_buffer;
+    // flag to indicate last time data was received
+    std::chrono::steady_clock::time_point last_receive_time;
+    // mutex for data and time
+    std::mutex data_mutex;
+    std::mutex time_mutex;
 
-  // sensor data
-  std::vector<uint8_t> data;
-  // constants for sending serial start and stop commands to sensor (according to datasheet)
-  const std::vector<uint8_t> START_COMMAND = { 0x48, 0xAA, 0x0D, 0x0A };
-  const std::vector<uint8_t> STOP_COMMAND = { 0x43, 0xAA, 0x0D, 0x0A };
-  // buffer for received data
-  std::vector<uint8_t> received_data_buffer;
-  // flag to indicate last time data was received
-  std::chrono::steady_clock::time_point last_receive_time;
-  // mutex for data and time
-  std::mutex data_mutex;
-  std::mutex time_mutex;
+    // calibration bias
+    std::vector<double> force_bias;
+    std::vector<double> torque_bias;
+  };
 
-  // calibration bias
-  std::vector<double> force_bias;
-  std::vector<double> torque_bias;
+} // namespace kwr75_force_sensor
 
-};
-
-}  // namespace kwr75_force_sensor
-
-#endif  // KWR75_FORCE_SENSOR_ROS2__HARDWARE_INTERFACE_HPP_
+#endif // KWR75_FORCE_SENSOR_ROS2__HARDWARE_INTERFACE_HPP_

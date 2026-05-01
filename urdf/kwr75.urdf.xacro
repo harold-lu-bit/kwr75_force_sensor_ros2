@@ -1,7 +1,6 @@
 <?xml version="1.0"?>
 <robot name="kwr75_force_sensor"
   xmlns:xacro="http://ros.org/wiki/xacro">
-
   <xacro:arg name="prefix"
     default=""/>
   <xacro:arg name="com_port"
@@ -12,9 +11,7 @@
     default="false"/>
   <xacro:arg name="mock_sensor_commands"
     default="false"/>
-
   <xacro:include filename="$(find kwr75_force_sensor_ros2)/urdf/kwr75_macro.xacro" />
-
   <xacro:kwr75_force_sensor prefix=""
     parent="world"
     com_port="$(arg com_port)"
@@ -24,6 +21,5 @@
     <origin xyz="0 0 0.1"
       rpy="0 0 0" />
   </xacro:kwr75_force_sensor>
-
   <link name="world" />
 </robot>

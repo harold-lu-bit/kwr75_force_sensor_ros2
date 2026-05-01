@@ -6,23 +6,17 @@
   <description>TODO: Package description</description>
   <maintainer email="iantc104@gmail.com">root</maintainer>
   <license>Apache-2.0</license>
-
   <buildtool_depend>ament_cmake</buildtool_depend>
-
   <depend>hardware_interface</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_lifecycle</depend>
   <depend>serial_driver</depend>
   <depend>yaml-cpp</depend>
-
-  
+  <depend>asio_cmake_module</depend>
   <exec_depend>force_torque_sensor_broadcaster</exec_depend>
-
-
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
-
   <export>
     <build_type>ament_cmake</build_type>
   </export>

@@ -36,14 +36,16 @@ target_include_directories(
   kwr75_force_sensor_plugin
   PRIVATE
   include
-)
-ament_target_dependencies(
-  kwr75_force_sensor_plugin
-  ${${PROJECT_NAME}_EXPORTED_TARGETS}
-  ${THIS_PACKAGE_INCLUDE_DEPENDS}
+  ${serial_driver_INCLUDE_DIRS}
 )
 target_link_libraries(
   kwr75_force_sensor_plugin
+  PUBLIC
+  hardware_interface::hardware_interface
+  pluginlib::pluginlib
+  rclcpp::rclcpp
+  rclcpp_lifecycle::rclcpp_lifecycle
+  ${serial_driver_LIBRARIES}
   yaml-cpp
 )
 pluginlib_export_plugin_description_file(hardware_interface hardware_interface_plugin.xml)

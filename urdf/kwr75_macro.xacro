@@ -33,16 +33,13 @@
         </geometry>
       </collision>
     </link>
-
     <link name="${prefix}fts_link"/>
-
     <joint name="${prefix}kwr75_base_joint"
       type="fixed">
       <parent link="${parent}" />
       <child link="${prefix}kwr75_base_link" />
       <xacro:insert_block name="origin" />
     </joint>
-
     <joint name="${prefix}fts_joint"
       type="fixed">
       <parent link="${prefix}kwr75_base_link" />
@@ -50,7 +47,6 @@
       <origin xyz="0 0 0.0375"
         rpy="0 0 0"/>
     </joint>
-
     <xacro:kwr75_force_sensor_ros2_control name="kwr75_force_sensor"
       prefix="${prefix}"
       com_port="${com_port}"
@@ -58,6 +54,5 @@
       use_mock_hardware="${use_mock_hardware}"
       mock_sensor_commands="${mock_sensor_commands}"
       rw_rate="${rw_rate}" />
-
   </xacro:macro>
 </robot>

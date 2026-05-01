@@ -1,13 +1,23 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, RegisterEventHandler
-from launch.conditions import IfCondition
 from launch.event_handlers import OnProcessExit
-from launch.substitutions import Command, FindExecutable, LaunchConfiguration, PathJoinSubstitution
-
+from launch.substitutions import (
+    Command,
+    FindExecutable,
+    LaunchConfiguration,
+    PathJoinSubstitution,
+)
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
-from moveit_configs_utils import MoveItConfigsBuilder
+
+def sequencial_start(before, after):
+    return RegisterEventHandler(
+        event_handler=OnProcessExit(
+            target_action=before,
+            on_exit=after,
+        )
+    )
 
 
 def generate_launch_description():
@@ -78,7 +88,7 @@ def generate_launch_description():
         ]
     )
     robot_description = {"robot_description": robot_description_content}
-    
+
     # controller config file
     robot_controllers = PathJoinSubstitution(
         [
@@ -103,7 +113,7 @@ def generate_launch_description():
         parameters=[robot_description, robot_controllers],
         output="both",
         remappings=[
-            ('controller_manager/robot_description', 'robot_description'),
+            ("controller_manager/robot_description", "robot_description"),
         ],
     )
     # robot state publisher node
@@ -115,11 +125,9 @@ def generate_launch_description():
     )
     # rqt node
     rqt_node = Node(
-        package="rqt_gui", 
-        executable="rqt_gui", 
-        arguments=[
-            "--perspective-file", rqt_perspective_file
-        ]
+        package="rqt_gui",
+        executable="rqt_gui",
+        arguments=["--perspective-file", rqt_perspective_file],
     )
 
     # Controller spawner helper function
@@ -132,19 +140,31 @@ def generate_launch_description():
         )
 
     # Active controllers
-    active_list = [
-        "fts_broadcaster",
+    active_spawners: list[Node | RegisterEventHandler] = [
+        controller_spawner("fts_broadcaster")
     ]
-    active_spawners = [controller_spawner(controller) for controller in active_list]
+    filter_spawner = controller_spawner("fts_lowpass_filter")
+    filter_broadcaster_spawner = controller_spawner("fts_filtered_broadcaster")
+    delayed_filter_broadcaster_spawner = sequencial_start(
+        filter_spawner, filter_broadcaster_spawner
+    )
+    active_spawners.append(filter_spawner)
+    active_spawners.append(delayed_filter_broadcaster_spawner)
 
     # Inactive controllers
     inactive_list = []
-    inactive_spawners = [controller_spawner(controller, "--inactive") for controller in inactive_list]
+    inactive_spawners = [
+        controller_spawner(controller, "--inactive") for controller in inactive_list
+    ]
 
-    nodes = [
-        control_node,
-        robot_state_pub_node,
-        rqt_node,
-    ] + active_spawners + inactive_spawners
+    nodes = (
+        [
+            control_node,
+            robot_state_pub_node,
+            rqt_node,
+        ]
+        + active_spawners
+        + inactive_spawners
+    )
 
     return LaunchDescription(declared_arguments + nodes)

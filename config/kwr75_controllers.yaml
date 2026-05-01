@@ -1,11 +1,48 @@
 controller_manager:
   ros__parameters:
-    update_rate: 250  # this can be set to 1000 max, I reduced it to 100 otherwise plotting in rqt is too slow
+    update_rate: 1000  # this can be set to 1000 max, I reduced it to 100 otherwise plotting in rqt is too slow
 
     fts_broadcaster:
       type: force_torque_sensor_broadcaster/ForceTorqueSensorBroadcaster
+    
+    fts_lowpass_filter:
+      type: chained_filter_controller/ChainedFilter
+
+    fts_filtered_broadcaster:
+      type: force_torque_sensor_broadcaster/ForceTorqueSensorBroadcaster
+
 
 fts_broadcaster:
   ros__parameters:
     sensor_name: kwr75_force_sensor
+    frame_id: fts_link
+
+fts_lowpass_filter:
+  ros__parameters:
+    filter_chain:
+      filter1:
+        name: ft_butterworth_filter
+        type: filters/TransferFunctionFilterDouble
+        params:
+          # butterworth, sample freq: 1000, cutoff freq: 5Hz, order: 3
+          b: [3.7568380197512637e-06, 1.1270514059253792e-05, 1.1270514059253792e-05, 3.7568380197512637e-06]
+          a: [1.0, -2.9371707284498907, 2.8762997234793315, -0.939098940325283]
+    input_interfaces:
+      - kwr75_force_sensor/force.x
+      - kwr75_force_sensor/force.y
+      - kwr75_force_sensor/force.z
+      - kwr75_force_sensor/torque.x
+      - kwr75_force_sensor/torque.y
+      - kwr75_force_sensor/torque.z
+    output_interfaces:
+      - force.x
+      - force.y
+      - force.z
+      - torque.x
+      - torque.y
+      - torque.z
+
+fts_filtered_broadcaster:
+  ros__parameters:
+    sensor_name: fts_lowpass_filter
     frame_id: fts_link
