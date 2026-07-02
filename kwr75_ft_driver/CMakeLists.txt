@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(kwr75_force_sensor_ros2)
+project(kwr75_ft_driver)
 
 if(POLICY CMP0167)
   cmake_policy(SET CMP0167 NEW)
@@ -80,7 +80,7 @@ ament_export_dependencies(
   ${THIS_PACKAGE_INCLUDE_DEPENDS}
 )
  
-install(DIRECTORY config launch urdf rviz meshes rqt
+install(DIRECTORY config launch rviz rqt
   DESTINATION share/${PROJECT_NAME}
 )
 

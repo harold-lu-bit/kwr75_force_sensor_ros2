@@ -60,6 +60,13 @@ def generate_launch_description():
     prefix = LaunchConfiguration("prefix")
     use_mock_hardware = LaunchConfiguration("use_mock_hardware")
     mock_sensor_commands = LaunchConfiguration("mock_sensor_commands")
+    calibration_file = PathJoinSubstitution(
+        [
+            FindPackageShare("kwr75_ft_driver"),
+            "config",
+            "calibration.yaml",
+        ]
+    )
 
     # Get URDF via xacro
     robot_description_content = Command(
@@ -68,7 +75,7 @@ def generate_launch_description():
             " ",
             PathJoinSubstitution(
                 [
-                    FindPackageShare("kwr75_force_sensor_ros2"),
+                    FindPackageShare("kwr75_ft_description"),
                     "urdf",
                     "kwr75.urdf.xacro",
                 ]
@@ -79,6 +86,9 @@ def generate_launch_description():
             " ",
             "prefix:=",
             prefix,
+            " ",
+            "calibration_file:=",
+            calibration_file,
             " ",
             "use_mock_hardware:=",
             use_mock_hardware,
@@ -92,7 +102,7 @@ def generate_launch_description():
     # controller config file
     robot_controllers = PathJoinSubstitution(
         [
-            FindPackageShare("kwr75_force_sensor_ros2"),
+            FindPackageShare("kwr75_ft_driver"),
             "config",
             "kwr75_controllers.yaml",
         ]
@@ -100,7 +110,7 @@ def generate_launch_description():
     # rqt perspective file
     rqt_perspective_file = PathJoinSubstitution(
         [
-            FindPackageShare("kwr75_force_sensor_ros2"),
+            FindPackageShare("kwr75_ft_driver"),
             "rqt",
             "plot.perspective",
         ]

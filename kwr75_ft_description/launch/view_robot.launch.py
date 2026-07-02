@@ -11,7 +11,7 @@ def generate_launch_description():
     declared_arguments.append(
         DeclareLaunchArgument(
             "description_package",
-            default_value="kwr75_force_sensor_ros2",
+            default_value="kwr75_ft_description",
             description="Description package with robot URDF/XACRO files. Usually the argument \
         is not set, it enables use of a custom description.",
         )
@@ -47,6 +47,8 @@ def generate_launch_description():
             " ",
             "prefix:=",
             prefix,
+            " ",
+            "use_ros2_control:=false",
         ]
     )
     robot_description = {"robot_description": robot_description_content}
